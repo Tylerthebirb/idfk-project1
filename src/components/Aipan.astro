@@ -1,0 +1,34 @@
+---
+// Aipan divider — a strip of threshold pattern, drawn in ink and geru.
+// Purely decorative: hidden from assistive technology, no motion.
+const marks = 28;
+---
+
+<svg
+  class="aipan"
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 840 14"
+  width="840"
+  height="14"
+  preserveAspectRatio="xMidYMid meet"
+  style="display:block; width:100%; height:auto; margin-bottom:1.5rem"
+>
+  {
+    Array.from({ length: marks }).map((_, i) => {
+      const x = 15 + i * 30;
+      return (
+        <g key={i}>
+          <path
+            d={`M ${x} 7 l 5 -5 l 5 5 l -5 5 z`}
+            fill="none"
+            stroke="#211e18"
+            stroke-width="1"
+          />
+          {i % 3 === 1 && <circle cx={x + 15} cy="7" r="1.8" fill="#a04827" />}
+          {i % 3 === 2 && <path d={`M ${x - 6} 7 h 3`} stroke="#a04827" stroke-width="1" />}
+        </g>
+      );
+    })
+  }
+</svg>

@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Aipan from '../components/Aipan.astro';
+import { SITE } from '../data/site';
+
+const people = (await getCollection('people')).sort((a, b) =>
+  a.data.name < b.data.name ? -1 : 1
+);
+---
+
+<Base title="About" description="The Garhwal Archive is a student-led field archive of oral histories from Garhwal, Uttarakhand. This page describes its method, its people and its terms of access.">
+  <div class="wrap">
+    <p class="sec-label">A student-led field archive</p>
+    <h1>About</h1>
+    <p class="lede">
+      The Garhwal Archive records and keeps the spoken memory of Garhwal, Uttarakhand —
+      as numbered records, with permissions attached, kept for reading, citing and
+      hearing.
+    </p>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">01</span> — The project</p>
+      <p>
+        The archive is small on purpose. It holds life accounts, working vocabularies,
+        ritual observances, ordinary days and lent photographs, each as one numbered
+        record with a transcript, a place on the river map, and a citation form. The
+        records are in Garhwali, Hindi and Kumaoni-influenced village speech as they were
+        actually spoken — the archive does not polish the language for print.
+      </p>
+      <p>
+        Nothing here is behind a paywall and nothing is sold. The site sets no cookies,
+        runs no analytics, and carries no advertising. It is served by {SITE.host}, the
+        only third party involved in its delivery.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">02</span> — Method</p>
+      <p>
+        Recording happens in the field — kitchens, shops, courtyards — with a signed
+        consent form first. The recording is transcribed in full; the narrator approves
+        the published parts; the record is then accessioned under a GA number, filed by
+        valley, and marked by shape on the map. Family albums are lent, scanned and
+        returned on the agreed date.
+      </p>
+      <p>
+        Sample records — plainly marked — are used during development to test the form of
+        an entry. They are replaced with real interviews before launch.
+      </p>
+    </section>
+
+    <Aipan />
+
+    <section data-reveal>
+      <p class="sec-label"><span class="no">03</span> — People</p>
+      <h2>Who keeps the register</h2>
+      <ul class="index-list">
+        {
+          people.map((p) => (
+            <li>
+              <span class="index-row">
+                <span class="acc">{p.data.name}</span>
+                <span class="t">{p.data.role}</span>
+                <span class="m">{p.data.place}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">04</span> — Access and contact</p>
+      <p>
+        Every record is free to read and free to cite, with the form given on its own
+        page. For anything else — corrections, permissions, takedowns, or a new recording —
+        write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+    </section>
+  </div>
+</Base>

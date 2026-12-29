@@ -1,0 +1,37 @@
+---
+// A small working vocabulary from a record. Devanagari terms get their own
+// typeface and lang attribute; Latin transliterations stay in the body serif.
+interface Word {
+  term: string;
+  gloss: string;
+}
+interface Props {
+  words: Word[];
+}
+const { words } = Astro.props;
+const isDevanagari = (s: string) => /[\u0900-\u097F]/.test(s);
+---
+
+<section data-reveal>
+  <p class="sec-label"><span class="no">04</span> — Working vocabulary</p>
+  <table class="lex-table">
+    <thead>
+      <tr>
+        <th scope="col">Term</th>
+        <th scope="col">In use</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        words.map((w) => (
+          <tr>
+            <td>
+              {isDevanagari(w.term) ? <span lang="hi">{w.term}</span> : w.term}
+            </td>
+            <td>{w.gloss}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</section>

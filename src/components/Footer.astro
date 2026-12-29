@@ -1,0 +1,44 @@
+---
+import { SITE } from '../data/site';
+import Aipan from './Aipan.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="colophon">
+  <div class="wrap">
+    <Aipan />
+    <div class="cols">
+      <div>
+        <h2>The collection</h2>
+        <ul>
+          <li><a href="/archive">Archive — all records</a></li>
+          <li><a href="/map">Map of the valleys</a></li>
+          <li><a href="/youth">Youth Archive</a></li>
+          <li><a href="/contribute">Contribute a record</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>About &amp; conduct</h2>
+        <ul>
+          <li><a href="/about">About the archive</a></li>
+          <li><a href="/privacy">Privacy notice (DPDP Act 2023)</a></li>
+          <li><a href="/terms">Terms of use</a></li>
+          <li><a href="/cookies">Cookies — we set none</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <p>
+          <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a><br />
+          Student-led, non-commercial.<br />
+          Hosted on {SITE.host} — the only third party involved in serving this site.
+        </p>
+      </div>
+    </div>
+    <p class="reg">
+      The Garhwal Archive, {year}. Records carry their narrators' permissions and may be
+      withdrawn at any time. Photographs remain the property of the families who lend them.
+    </p>
+  </div>
+</footer>

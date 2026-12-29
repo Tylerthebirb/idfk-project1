@@ -1,0 +1,44 @@
+---
+// Recent-accessions strip. The one moving element on the site besides reveals.
+// Items are plain mono text separated by em dashes — no dots between words.
+// The second run is an aria-hidden duplicate that closes the loop.
+interface Item {
+  accession: string;
+  title: string;
+  href: string;
+}
+interface Props {
+  items: Item[];
+  label?: string;
+}
+const { items, label = 'Recent accessions' } = Astro.props;
+const run = items.map((i) => ({ ...i }));
+---
+
+<div class="ticker" role="region" aria-label={label}>
+  <p class="ticker-label">{label}</p>
+  <div class="ticker-view">
+    <div class="ticker-track">
+      <div class="ticker-run">
+        {
+          run.map((i) => (
+            <a class="ticker-item" href={i.href}>
+              <span class="acc">{i.accession}</span>
+              &nbsp;— {i.title}
+            </a>
+          ))
+        }
+      </div>
+      <div class="ticker-run" aria-hidden="true">
+        {
+          run.map((i) => (
+            <a class="ticker-item" href={i.href} tabindex="-1">
+              <span class="acc">{i.accession}</span>
+              &nbsp;— {i.title}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>

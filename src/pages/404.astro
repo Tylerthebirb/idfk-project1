@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" description="The address requested is not held in The Garhwal Archive.">
+  <div class="wrap">
+    <p class="nf-mark" aria-hidden="true">404</p>
+    <p class="sec-label">Not found</p>
+    <h1>This address is not in the archive</h1>
+    <p class="lede">
+      The page you asked for is not held here. It may have been moved during
+      renumbering, or never accessioned — either way, the register below is the way
+      back.
+    </p>
+
+    <ul class="index-list">
+      <li>
+        <a class="index-row" href="/">
+          <span class="acc">HOME</span>
+          <span class="t">The front page</span>
+          <span class="m">Start again from the beginning</span>
+        </a>
+      </li>
+      <li>
+        <a class="index-row" href="/archive">
+          <span class="acc">ARCHIVE</span>
+          <span class="t">Every record, by number</span>
+          <span class="m">If you know an accession — GA and three digits — it will be found here</span>
+        </a>
+      </li>
+      <li>
+        <a class="index-row" href="/map">
+          <span class="acc">MAP</span>
+          <span class="t">The four valleys</span>
+          <span class="m">If you remember the place rather than the page</span>
+        </a>
+      </li>
+      <li>
+        <a class="index-row" href="/contribute">
+          <span class="acc">CONTRIBUTE</span>
+          <span class="t">Share a recording</span>
+          <span class="m">For the story you are carrying instead</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</Base>

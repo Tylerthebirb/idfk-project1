@@ -1,0 +1,27 @@
+---
+interface Line {
+  time: string;
+  speaker: string;
+  line: string;
+}
+interface Props {
+  lines: Line[];
+}
+const { lines } = Astro.props;
+---
+
+<section data-reveal>
+  <p class="sec-label"><span class="no">03</span> — Transcript excerpt</p>
+  <ol class="transcript">
+    {
+      lines.map((l) => (
+        <li>
+          <span class="tc">{l.time}</span>
+          <span>
+            <span class="sp">{l.speaker}:</span> <span class="tx">{l.line}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</section>

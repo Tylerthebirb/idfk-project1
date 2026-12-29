@@ -1,0 +1,963 @@
+/* ==========================================================================
+   THE GARHWAL ARCHIVE — global stylesheet
+   Documentary / digital-museum style. Written deliberately, not generated.
+
+   HOUSE RULES (un-slop)
+   1. Three brand colours, no more: paper, ink, geru. Everything else on
+      this sheet is a tint or shade OF those three (marked "tonal").
+   2. Left-aligned text everywhere. No centred paragraphs.
+   3. One button style (.btn). Single line, square corners, no arrows,
+      no pills, no gradients, no glow, no shadows pretending to be light.
+      The only shadow allowed is a single hairline warm shadow (--shadow).
+   4. Minimum text size 0.8125rem (13px). Nothing smaller, ever.
+   5. No page-level horizontal scroll (overflow-x: clip + sized media).
+      No layout jump on load (sized media, scrollbar-gutter: stable,
+      fixed-height ticker strip).
+   6. No blinking dots, no typewriter effects, no random animations,
+      no words separated by dots, no fake stats, no marketing clichés.
+      Motion is restricted to the reveal / filter / toggle system below.
+
+   MOTION PRINCIPLES (see docs/motion.md)
+   - Origin awareness: reveals enter from the direction of travel (below),
+     filter results re-enter from the control row that changed them.
+   - Staggering: siblings delay by 45ms steps (--stagger), capped at 3.
+   - Under 300ms: every micro transition (120 / 180 / 240ms tiers).
+   - Interruptible: everything is a transition, never a keyframe loop —
+     reversing a state reverses the animation instantly mid-flight.
+   - Slow in / slow out: enter on --ease-out, two-way moves on --ease-io.
+   - Doherty threshold: the slowest scene change (view swap) is 240ms,
+     inside the 400ms "feels instant" budget. Feedback tiers are 120ms.
+   - Fitts's law: every interactive target is at least 44px tall.
+   - Rubber banding: contained scroll only (ticker pauses on hover,
+     overscroll-behavior: contain) — nothing scrolls the page behind it.
+   - prefers-reduced-motion: all of the above is bypassed, content static.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+
+:root {
+  /* brand colours (exactly three) */
+  --paper: #f3eee2; /* paper of the archive */
+  --ink: #211e18;   /* printer's ink */
+  --geru: #a04827;  /* geru — the single accent, ochre-red */
+
+  /* tonal values of the three above, not additional colours */
+  --geru-lift: #c97a4f;        /* geru, lifted — for dark grounds (tonal) */
+  --ink-soft: #6a6252;           /* ink at ~68% over paper  */
+  --ink-ghost: #8a8069;          /* ink at ~50% over paper  */
+  --ink-deep: #1d1a15;           /* ink, shaded — dark blocks */
+  --paper-warm: #ebe4d2;         /* paper, shaded — hover rows */
+  --paper-deep: #d9d0bc;         /* paper, shaded — hairlines on dark */
+  --hairline: rgba(33, 30, 24, 0.24);
+  --hairline-soft: rgba(33, 30, 24, 0.14);
+
+  /* the one permitted shadow: a warm hairline, not a glow */
+  --shadow: 0 1px 0 rgba(33, 30, 24, 0.07);
+
+  /* type */
+  --font-body: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', 'Newsreader Variable', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* rhythm */
+  --step--1: 0.8125rem;  /* 13px — floor size */
+  --step-0: 1.0625rem;   /* 17px body */
+  --step-1: 1.375rem;
+  --step-2: 1.75rem;
+  --step-3: 2.125rem;
+  --line: 1.65;
+  --measure: 34em;
+
+  /* motion: three duration tiers, all < 300ms (Doherty budget 400ms) */
+  --dur-1: 120ms;  /* feedback: hover, focus, active        */
+  --dur-2: 180ms;  /* toggles: chips, tabs, collapses        */
+  --dur-3: 240ms;  /* scene changes: reveals, view swaps     */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);   /* enter: slow out  */
+  --ease-io: cubic-bezier(0.65, 0.05, 0.36, 1); /* two-way: slow in/out */
+  --stagger-step: 45ms;
+}
+
+/* ---------- 2. Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable; /* no page jump when a scrollbar appears */
+  overflow-x: clip;        /* no page-level horizontal scroll */
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--line);
+  font-optical-sizing: auto;
+  overflow-x: clip;
+  text-align: left; /* default alignment, everywhere */
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6rem;
+  text-wrap: balance;
+}
+
+/* Modest hero scale — this is an archive, not a landing page */
+h1 { font-size: clamp(1.5rem, 3.6vw, var(--step-3)); }
+h2 { font-size: clamp(1.25rem, 2.6vw, var(--step-2)); }
+h3 { font-size: var(--step-1); }
+
+p { margin: 0 0 1rem; max-width: var(--measure); }
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--geru);
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figure { margin: 0; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 2rem 0;
+}
+
+/* Devanagari follows its own typeface */
+[lang='hi'] {
+  font-family: 'Tiro Devanagari Sanskrit', var(--font-body);
+  font-size: 1.04em; /* optical match against Newsreader */
+}
+
+::selection { background: rgba(160, 72, 39, 0.22); }
+
+/* Focus: visible, warm, consistent */
+:focus-visible {
+  outline: 2px solid var(--geru);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- 3. Layout ---------- */
+
+.wrap {
+  max-width: 64rem;
+  margin-inline: auto; /* the column is centred; the text inside is not */
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+main { display: block; padding-block: clamp(2rem, 6vw, 3.5rem) 4rem; }
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose p, .prose ul, .prose ol, .prose blockquote { margin-block-end: 1rem; }
+
+.lede {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  max-width: 30em;
+}
+
+/* Section labels: small mono overlines, left aligned, numbered plainly */
+.sec-label {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  margin: 0 0 0.35rem;
+}
+
+.sec-label .no { color: var(--geru); }
+
+/* ---------- 4. The single button style ---------- */
+
+/* ONE button in the whole site. Solid geru, square, one line of text,
+   44px tall (Fitts's law). No arrows, no pills, no gradient, no glow. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.375rem;
+  background: var(--geru);
+  color: var(--paper);
+  border: 1px solid var(--geru);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap; /* single line, always */
+  transition:
+    background-color var(--dur-1) var(--ease-io),
+    border-color var(--dur-1) var(--ease-io),
+    color var(--dur-1) var(--ease-io);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn:active {
+  transform: none;
+  background: var(--ink-deep);
+}
+
+/* Plain text links are never buttons; they stay underlined serif links. */
+
+/* ---------- 5. Chips (filter toggles — links, not buttons) ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-2) var(--ease-io),
+    border-color var(--dur-2) var(--ease-io),
+    color var(--dur-2) var(--ease-io);
+}
+
+.chip:hover { background: var(--paper-warm); text-decoration: none; }
+
+.chip[aria-pressed='true'],
+.chip[aria-current='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.chip .n {
+  margin-inline-start: 0.55em;
+  font-size: var(--step--1);
+  color: var(--ink-ghost);
+}
+
+.chip:is(button) { cursor: pointer; }
+
+.chip[aria-pressed='true'] .n,
+.chip[aria-current='true'] .n { color: var(--paper-deep); }
+
+/* ---------- 6. Header ---------- */
+
+.masthead {
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
+}
+
+.masthead .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 1rem 2rem;
+  padding-block: 0.5rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.wordmark .ga {
+  color: var(--geru);
+  margin-inline-end: 0.5rem;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* Fitts's law */
+  padding-inline: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.site-nav a:hover { color: var(--ink); }
+
+.site-nav a[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--geru);
+}
+
+/* ---------- 7. Ticker strip (recent accessions) ---------- */
+
+.ticker {
+  border-block: 1px solid var(--hairline);
+  background: var(--paper-warm);
+  overflow: hidden; /* contained: never scrolls the page */
+  overscroll-behavior: contain;
+  min-height: 2.75rem; /* fixed height — no layout jump on load */
+  display: flex;
+  align-items: center;
+}
+
+.ticker-label {
+  flex: none;
+  padding: 0.45rem 1rem;
+  border-right: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+.ticker-view {
+  overflow: hidden;
+  flex: 1 1 auto;
+  height: 2.75rem;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0;
+}
+
+.ticker-item {
+  padding-inline: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.ticker-item .acc { color: var(--geru); }
+
+.ticker-item:hover { color: var(--ink); }
+
+/* animation defined once, in section 18, with the pause rules */
+
+/* ---------- 8. Plates (photographs) ---------- */
+
+/* Documentary photo treatment: greyscale with a warm coat.
+   Hover restores most of the colour — feedback in 120ms. */
+.ph {
+  filter: grayscale(1) sepia(0.22) contrast(0.98) brightness(1.01);
+  transition: filter var(--dur-3) var(--ease-io);
+}
+
+.ph:hover,
+a:focus-visible .ph { filter: grayscale(0.5) sepia(0.1); }
+
+.plate {
+  border: 1px solid var(--hairline);
+  padding: 0.5rem;
+  background: var(--paper);
+  box-shadow: var(--shadow); /* the one permitted, hairline-warm */
+}
+
+.plate figcaption,
+.plate-cap {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  padding-block: 0.55rem 0.15rem;
+}
+
+.plate-cap .acc { color: var(--geru); }
+
+/* PhotoGrid / plates view: a two-column plate wall at most,
+   collapsing to one column. Not a three-card marketing grid. */
+.plate-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 40rem) {
+  .plate-wall { grid-template-columns: 1fr; }
+}
+
+/* ---------- 9. Index rows ---------- */
+
+.index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.index-list li { border-bottom: 1px solid var(--hairline-soft); }
+
+.index-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding: 0.8rem 0.35rem;
+  text-decoration: none;
+  min-height: 44px;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.index-row:hover { background: var(--paper-warm); text-decoration: none; }
+
+.index-row .acc {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--geru);
+}
+
+.index-row .t { color: var(--ink); }
+
+.index-row .m {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 40rem) {
+  .index-row { grid-template-columns: 1fr auto; }
+  .index-row .acc { grid-column: 1 / -1; }
+}
+
+/* ---------- 10. Entry record ---------- */
+
+.rec-head { margin-bottom: 2rem; }
+
+.rec-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  margin: 0 0 2rem;
+  padding: 0;
+  background: var(--paper);
+}
+
+.rec-meta > div {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.rec-meta dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin: 0 0 0.2rem;
+}
+
+.rec-meta dd { margin: 0; font-size: 0.9375rem; }
+
+.sample-note {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  border-inline-start: 2px solid var(--geru);
+  padding-inline-start: 0.75rem;
+  margin: 0 0 2rem;
+}
+
+/* transcript: timecodes hang left, speakers in mono */
+.transcript { list-style: none; margin: 0; padding: 0; }
+
+.transcript li {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr;
+  gap: 0 1rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.transcript .tc {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.transcript .sp { font-family: var(--font-mono); font-size: 0.875rem; color: var(--geru); }
+
+.transcript .tx { display: block; }
+
+/* lexicon table */
+.lex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.lex-table th {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-align: left;
+  color: var(--ink-soft);
+  font-weight: 500;
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+}
+
+.lex-table td {
+  border-bottom: 1px solid var(--hairline-soft);
+  padding: 0.7rem 0.75rem 0.7rem 0;
+  vertical-align: top;
+}
+
+.lex-table td:first-child { white-space: nowrap; width: 8rem; }
+
+/* citation box */
+.cite-box {
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  background: var(--paper-warm);
+  padding: 1rem 1.1rem;
+  font-size: 0.9375rem;
+}
+
+.cite-box .cite-label {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.cite-box code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  background: none;
+  white-space: pre-line;
+}
+
+/* audio block */
+.audio-block {
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  padding: 1rem 1.1rem;
+}
+
+.audio-note {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+audio { width: 100%; margin-top: 0.75rem; }
+
+/* prev / next */
+.pn {
+  display: flex;
+  gap: 1rem;
+  border-top: 1px solid var(--hairline);
+  padding-top: 1.25rem;
+  margin-top: 3rem;
+}
+
+.pn a { flex: 1 1 0; text-decoration: none; }
+
+.pn .dir {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* direction labels stay left-aligned, like everything else */
+
+.pn a:hover .ttl { text-decoration: underline; }
+
+/* ---------- 11. Valley map ---------- */
+
+.vmap { display: block; width: 100%; height: auto; }
+
+.vmap .river {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: stroke-opacity var(--dur-2) var(--ease-out);
+}
+
+.vmap a.river:hover,
+.vmap a.river:focus-visible { stroke-opacity: 1; stroke-width: 3; }
+
+.vmap .dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.vmap .dot.dot-oral { }                                     /* circle */
+.vmap .dot-sq { fill: var(--ink); stroke: none; }            /* square  */
+.vmap .dot-dm { fill: var(--geru); stroke: none; }           /* diamond */
+.vmap .dot-tri { fill: none; stroke: var(--ink); stroke-width: 1.6; } /* triangle */
+.vmap .dot-st { fill: none; stroke: var(--geru); stroke-width: 1.8; } /* star-ish for photos */
+
+.vmap a.entry-dot { outline-offset: 3px; }
+
+.vmap .vlabel {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+.vmap .rcount { fill: var(--geru); font-size: 11.5px; }
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.map-legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
+
+/* ---------- 12. Forms (contribute) ---------- */
+
+.field { margin-bottom: 1.25rem; }
+
+.field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  margin-bottom: 0.4rem;
+}
+
+.field input,
+.field textarea,
+.field select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+
+.field textarea { min-height: 8.5rem; }
+
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field select:focus-visible {
+  outline: 2px solid var(--geru);
+  outline-offset: 1px;
+  border-color: var(--ink);
+}
+
+input[type='checkbox'],
+input[type='radio'] { accent-color: var(--geru); min-height: 0; width: 1rem; height: 1rem; }
+
+/* ---------- 13. Dark block (Youth Archive) ---------- */
+
+.dark {
+  background: var(--ink-deep);
+  color: var(--paper);
+}
+
+.dark .sec-label { color: var(--paper-deep); }
+
+.dark p { color: rgba(243, 238, 226, 0.85); }
+
+.dark .lede { color: var(--paper); }
+
+.dark a { color: var(--paper); text-decoration-color: var(--geru-lift); }
+
+.dark .index-list { border-color: rgba(243, 238, 226, 0.22); }
+.dark .index-list li { border-color: rgba(243, 238, 226, 0.14); }
+.dark .index-row:hover { background: rgba(243, 238, 226, 0.06); }
+.dark .index-row .acc { color: var(--geru-lift); }
+.dark .index-row .m { color: var(--paper-deep); }
+
+.dark .btn {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink-deep);
+}
+
+.dark .btn:hover,
+.dark .btn:focus-visible { background: var(--geru); border-color: var(--geru); color: var(--paper); }
+
+/* ---------- 14. Footer ---------- */
+
+.colophon {
+  border-top: 1px solid var(--hairline);
+  margin-top: 4rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.colophon .wrap { padding-block: 1.75rem 2.25rem; }
+
+.colophon a { color: var(--ink-soft); text-decoration: none; }
+
+.colophon a:hover { color: var(--ink); text-decoration: underline; }
+
+.colophon .cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.colophon .cols h2 {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  margin: 0 0 0.55rem;
+}
+
+.colophon ul { list-style: none; margin: 0; padding: 0; }
+
+.colophon .reg { color: var(--ink-ghost); }
+
+/* ---------- 15. 404 ---------- */
+
+.nf-mark {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-size: clamp(3rem, 10vw, 5rem);
+  line-height: 1;
+  color: var(--geru);
+  margin-bottom: 1rem;
+}
+
+/* ---------- 16. Skip link ---------- */
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.55rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: top var(--dur-2) var(--ease-out);
+  z-index: 10;
+}
+
+.skip:focus { top: 0.75rem; }
+
+/* ---------- 17. Reveal system (the only page motion) ---------- */
+
+/* Elements opt in with data-reveal="enter". Content above the fold is
+   revealed by the IntersectionObserver as soon as it registers; content
+   that never intersects (e.g. hidden tabs) stays put. Only active when
+   the browser allows motion AND our script has loaded (html.js) —
+   no script, no hidden content, no dead page. */
+[data-reveal] {
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    translate var(--dur-3) var(--ease-out);
+  transition-delay: calc(var(--stagger, 0) * var(--stagger-step));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal]:not(.in) {
+    opacity: 0;
+    translate: 0 0.875rem; /* origin: the direction of travel — below */
+  }
+
+  /* filter results re-enter from their control row (origin awareness):
+     the list sits directly under the chip row, so it rises from above */
+  html.js [data-reveal='enter-up']:not(.in) {
+    translate: 0 -0.5rem;
+  }
+}
+
+/* ---------- 18. Ticker animation ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track { animation: ticker-scroll 36s linear infinite; }
+
+  /* pause when a reader takes hold of the strip (rubber banding:
+     the scroll stays contained, never touches the page) */
+  .ticker:hover .ticker-track,
+  .ticker:focus-within .ticker-track { animation-play-state: paused; }
+}
+
+@keyframes ticker-scroll {
+  from { translate: 0 0; }
+  to   { translate: -50% 0; }
+}
+
+/* reduced motion: the strip becomes a static, readable row */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-view { overflow-x: auto; } /* contained scroll, page untouched */
+  .ticker-track { width: auto; animation: none; }
+}
+
+/* ---------- 19. Print: the record, on paper ---------- */
+
+@media print {
+  .masthead, .site-nav, .ticker, .colophon, .pn, .btn { display: none; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .ph { filter: none; }
+  main { padding: 0; }
+}
+
+/* ---------- 20. Home: hero, holdings, steps ---------- */
+
+/* A modest two-column hero: statement on the left, one specimen plate on
+   the right. No floating cards, no giant type, no centred paragraphs. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2.75rem;
+  align-items: start;
+}
+
+@media (max-width: 50rem) {
+  .hero { grid-template-columns: 1fr; }
+  .hero .plate { max-width: 24rem; }
+}
+
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+/* the secondary action is a plain link, never a second button style */
+.hero-cta .alt {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* holdings: a definition list, not a card grid */
+.holdings { border-top: 1px solid var(--hairline); }
+
+.holdings > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+  padding: 0.95rem 0.35rem;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.holdings dt {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.holdings dd { margin: 0; color: var(--ink-soft); }
+
+@media (max-width: 40rem) {
+  .holdings > div { grid-template-columns: 1fr; }
+}
+
+/* method: a numbered vertical list, one step per line */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  border-top: 1px solid var(--hairline);
+}
+
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.95rem 0.35rem 0.95rem 2.75rem;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0.35rem;
+  top: 1.05rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--geru);
+}

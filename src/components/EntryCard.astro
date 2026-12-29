@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_LABEL } from '../data/categories';
+import { VALLEY_LABEL } from '../data/valleys';
+import { entryHref } from '../utils/paths';
+
+interface Props {
+  entry: CollectionEntry<'entries'>;
+  stagger?: number;
+}
+const { entry, stagger = 0 } = Astro.props;
+const cover = entry.data.photos[0];
+const href = entryHref(entry);
+// staggering is capped at three steps in the stylesheet budget
+const s = Math.min(stagger, 3);
+---
+
+<article class="plate" data-reveal style={`--stagger:${s}`} data-cat={entry.data.category} data-valley={entry.data.valley}>
+  {
+    cover && (
+      <a href={href} tabindex="-1" aria-hidden="true">
+        <img
+          class="ph"
+          src={cover.image.src}
+          width={cover.image.width ?? 1200}
+          height={cover.image.height ?? 800}
+          alt={cover.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    )
+  }
+  <figcaption class="plate-cap">
+    <a href={href}>
+      <span class="acc">{entry.data.accession}</span> — {entry.data.title}
+    </a>
+    <br />
+    {VALLEY_LABEL[entry.data.valley]} valley, {CATEGORY_LABEL[entry.data.category]}
+    {entry.data.programme === 'youth' && ', Youth Archive'}
+  </figcaption>
+</article>

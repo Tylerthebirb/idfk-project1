@@ -1,0 +1,124 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AudioBlock from '../../components/AudioBlock.astro';
+import TranscriptBlock from '../../components/TranscriptBlock.astro';
+import LexiconTable from '../../components/LexiconTable.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import CitationBox from '../../components/CitationBox.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { citationFor } from '../../utils/citation';
+import { entrySlug, entryHref } from '../../utils/paths';
+import { CATEGORY_LABEL } from '../../data/categories';
+import { VALLEY_LABEL } from '../../data/valleys';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('entries');
+  return entries.map((entry) => ({
+    params: { slug: entrySlug(entry) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const all = (await getCollection('entries')).sort((a, b) =>
+  a.data.accession < b.data.accession ? -1 : 1
+);
+const i = all.findIndex((e) => e.id === entry.id);
+const prev = i > 0 ? all[i - 1] : null;
+const next = i < all.length - 1 ? all[i + 1] : null;
+
+const recordUrl = new URL(
+  `/entry/${entrySlug(entry)}/`,
+  Astro.site ?? 'https://garhwal-archive.netlify.app'
+);
+const citation = citationFor(entry, recordUrl.toString());
+---
+
+<Base title={data.title} description={data.summary}>
+  <div class="wrap">
+    <article>
+      <header class="rec-head">
+        <p class="sec-label">
+          <a href="/archive">Archive</a> — <span class="no">{data.accession}</span>
+        </p>
+        <h1>{data.title}</h1>
+        <p class="lede">{data.summary}</p>
+
+        <dl class="rec-meta">
+          <div>
+            <dt>Narrator</dt>
+            <dd>{data.narrator}</dd>
+          </div>
+          <div>
+            <dt>Language</dt>
+            <dd>{data.language}</dd>
+          </div>
+          <div>
+            <dt>Recorded</dt>
+            <dd>{data.recorded} — {data.duration}</dd>
+          </div>
+          <div>
+            <dt>Place</dt>
+            <dd>{data.place}</dd>
+          </div>
+          <div>
+            <dt>Valley</dt>
+            <dd><a href={`/archive#valley=${data.valley}`}>{VALLEY_LABEL[data.valley]} valley</a></dd>
+          </div>
+          <div>
+            <dt>Kind of record</dt>
+            <dd><a href={`/archive#cat=${data.category}`}>{CATEGORY_LABEL[data.category]}</a></dd>
+          </div>
+          {
+            data.programme === 'youth' && (
+              <div>
+                <dt>Programme</dt>
+                <dd><a href="/youth">Youth Archive</a></dd>
+              </div>
+            )
+          }
+        </dl>
+
+        {
+          data.sample && (
+            <p class="sample-note">
+              Sample record — written to demonstrate the form of an entry. Replace with a real
+              interview, or remove, before launch.
+            </p>
+          )
+        }
+      </header>
+
+      <section class="prose" data-reveal>
+        <p class="sec-label"><span class="no">01</span> — The account</p>
+        <Content />
+      </section>
+
+      <AudioBlock accession={data.accession} duration={data.duration} audio={data.audio} />
+
+      {data.transcript.length > 0 && <TranscriptBlock lines={data.transcript} />}
+
+      {data.lexicon.length > 0 && <LexiconTable words={data.lexicon} />}
+
+      {
+        data.photos.length > 0 && (
+          <section data-reveal>
+            <p class="sec-label"><span class="no">05</span> — Photographs</p>
+            <PhotoGrid photos={data.photos} accession={data.accession} />
+          </section>
+        )
+      }
+
+      <CitationBox citation={citation} />
+
+      <PrevNext
+        prev={prev ? { href: entryHref(prev), title: `${prev.data.accession} — ${prev.data.title}` } : null}
+        next={next ? { href: entryHref(next), title: `${next.data.accession} — ${next.data.title}` } : null}
+      />
+    </article>
+  </div>
+</Base>

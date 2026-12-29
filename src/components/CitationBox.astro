@@ -1,0 +1,14 @@
+---
+interface Props {
+  citation: string;
+}
+const { citation } = Astro.props;
+---
+
+<section data-reveal>
+  <p class="sec-label"><span class="no">06</span> — Cite this record</p>
+  <div class="cite-box">
+    <span class="cite-label">Recommended form</span>
+    <code>{citation}</code>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+---
+// Plain words for directions — "previous" and "next", no arrows.
+interface Props {
+  prev?: { href: string; title: string } | null;
+  next?: { href: string; title: string } | null;
+}
+const { prev, next } = Astro.props;
+---
+
+{
+  (prev || next) && (
+    <nav class="pn" aria-label="Adjacent records">
+      {prev ? (
+        <a href={prev.href}>
+          <span class="dir">Previous record</span>
+          <span class="ttl">{prev.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a href={next.href}>
+          <span class="dir next">Next record</span>
+          <span class="ttl">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

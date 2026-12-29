@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+
+<Base title="Terms of use" description="The terms on which the records of The Garhwal Archive may be read, quoted and reused.">
+  <div class="wrap">
+    <p class="sec-label">Terms — last reviewed on setting the site live</p>
+    <h1>Terms of use</h1>
+    <p class="lede">
+      Plain terms for using the records. If any term is unclear, write before you rely
+      on it.
+    </p>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">01</span> — Reading and citing</p>
+      <p>
+        Every record is free to read and free to cite for research, teaching, journalism
+        and personal study, with the citation form given on the record's own page.
+        Classroom use is welcome. The recommended form credits the narrator, the place
+        and the accession number — keep it.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">02</span> — Reuse beyond quotation</p>
+      <p>
+        The recordings and photographs remain with their narrators and their families —
+        the archive publishes them under permission, and the performers' rights under the
+        Copyright Act, 1957 remain theirs. For anything beyond quotation — republication
+        of a transcript, exhibition of a photograph, use in a film or a commercial work —
+        write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> and the
+        request will be put to the narrator. Where permission is not given, the answer is
+        no.
+      </p>
+      <p>
+        The project's own site text may be quoted briefly with a link back; it is not
+        licensed for bulk copying or for training machine-learning systems.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">03</span> — Corrections and takedowns</p>
+      <p>
+        A narrator may withdraw a record at any time, for any reason, and it will be
+        taken down. Anyone named in a record who wants a correction, or who spots an
+        error, may write to the same address; corrections are noted on the record, not
+        silently made.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">04</span> — Conduct of the project</p>
+      <p>
+        The archive is non-commercial: it sells nothing, advertises nothing, sponsors
+        nothing, and accepts no foreign contributions. It is served by {SITE.host} as its
+        hosting provider and works with no other third parties. These terms are governed
+        by the law of India; the project's notices under the Digital Personal Data
+        Protection Act, 2023 are in the privacy notice.
+      </p>
+    </section>
+  </div>
+</Base>

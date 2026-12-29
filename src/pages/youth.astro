@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import IndexRow from '../components/IndexRow.astro';
+
+const entries = await getCollection('entries');
+const youth = entries
+  .filter((e) => e.data.programme === 'youth')
+  .sort((a, b) => (a.data.accession < b.data.accession ? -1 : 1));
+---
+
+<Base title="Youth Archive" description="Records made by school students in Garhwal for the Youth Archive programme, with their elders' and guardians' permissions.">
+  <div class="dark">
+    <div class="wrap">
+      <p class="sec-label">Recorded in schools — the Youth Archive programme</p>
+      <h1>The Youth Archive</h1>
+      <p class="lede">
+        School students interview their grandparents, shopkeepers and neighbours on
+        school recorders, and the results enter the same register as every other
+        record — full weight, no children's corner.
+      </p>
+
+      <section class="prose" data-reveal>
+        <p class="sec-label"><span class="no">01</span> — How it runs</p>
+        <p>
+          A class borrows the school's recorder for a fortnight. Each student makes one
+          interview of nine to twenty minutes, writes it up in a notebook, and brings
+          both back. The notebook is kept as part of the record, exactly as delivered —
+          spelling included.
+        </p>
+        <p>
+          Consent is taken twice: from the narrator, and — where the narrator is a minor
+          or the interview is made in a school's care — from a parent or guardian, on
+          the same form used by the adult programme.
+        </p>
+      </section>
+
+      <section data-reveal>
+        <p class="sec-label"><span class="no">02</span> — Student records</p>
+        <h2>{youth.length} records to date</h2>
+        <ul class="index-list">
+          {youth.map((e) => <IndexRow entry={e} />)}
+        </ul>
+      </section>
+
+      <section class="prose" data-reveal>
+        <p class="sec-label"><span class="no">03</span> — For teachers</p>
+        <p>
+          The programme runs on nothing but permission slips and school equipment. If you
+          want your class to take part, write to the archive — the address is in the
+          footer — or read the contribution notes first.
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href="/contribute">Start a school recording</a>
+          <a class="alt" href="/contribute">Read the contribution notes</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

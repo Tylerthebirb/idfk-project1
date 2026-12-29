@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+import { CATEGORIES } from '../data/categories';
+---
+
+<Base title="Contribute" description="How to lend a recording, a song, a word or a photograph to The Garhwal Archive — consent first, and the record can be withdrawn at any time.">
+  <div class="wrap">
+    <p class="sec-label">Share a recording — the doorway in</p>
+    <h1>Contribute</h1>
+    <p class="lede">
+      If you carry a story, a song, a word or a photograph from Garhwal — your own, or
+      one you are entrusted with — this is how it enters the archive.
+    </p>
+
+    <section data-reveal>
+      <p class="sec-label"><span class="no">01</span> — What the archive takes</p>
+      <dl class="holdings">
+        {
+          CATEGORIES.map((c) => (
+            <div>
+              <dt>{c.label}</dt>
+              <dd>{c.blurb}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p>
+        Recordings made on a phone are welcome as they are; the archive takes the
+        recording, a transcription, and any photographs, prints or notebooks that belong
+        to the story.
+      </p>
+    </section>
+
+    <section data-reveal>
+      <p class="sec-label"><span class="no">02</span> — Consent, first and plainly</p>
+      <div class="prose">
+        <p>
+          Nothing is recorded before a consent form is signed — the form used in the
+          field is in the project's <code>docs/consent-form.md</code>, and it states the
+          same three points made here:
+        </p>
+        <p>
+          You keep your rights as a performer under the Copyright Act. You approve
+          exactly what is published — the parts of the transcript, the photographs —
+          before they go online. You may withdraw the record at any time, for any
+          reason, and it will be taken down.
+        </p>
+        <p>
+          Where the narrator is under eighteen, a parent or guardian signs the same form.
+          Where photographs belong to a family, the album is lent, not given — it goes
+          home on the date agreed.
+        </p>
+      </div>
+    </section>
+
+    <section data-reveal>
+      <p class="sec-label"><span class="no">03</span> — How to reach the archive</p>
+      <ol class="steps">
+        <li>
+          Write a plain note — no formality needed — saying who you are, who narrates,
+          and roughly what the recording holds.
+        </li>
+        <li>
+          Send it by e-mail, bring it on a phone or a USB stick to a recording day, or
+          hand it to a field recordist. All three arrive at the same register.
+        </li>
+        <li>
+          The record is prepared, you approve the transcript and plates, and it is
+          accessioned with a number — GA and three digits.
+        </li>
+      </ol>
+      <div class="hero-cta">
+        <a class="btn" href={`mailto:${SITE.contactEmail}`}>Write to the archive</a>
+        <a class="alt" href="/privacy">How the data is kept — privacy notice</a>
+      </div>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">04</span> — On money</p>
+      <p>
+        The archive is non-commercial and student-run. No payment is asked for
+        contributing, and none is offered. The project accepts no foreign contributions
+        and keeps no advertising or sponsorship anywhere on the site.
+      </p>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,27 @@
+---
+import { NAV } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) => path === href;
+---
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="/"
+      ><span class="ga" aria-hidden="true">GA</span>The Garhwal Archive</a
+    >
+    <nav aria-label="Primary">
+      <ul class="site-nav">
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,162 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import IndexRow from '../components/IndexRow.astro';
+import { CATEGORIES } from '../data/categories';
+import { VALLEYS } from '../data/valleys';
+
+const entries = (await getCollection('entries')).sort((a, b) =>
+  a.data.accession < b.data.accession ? -1 : 1
+);
+
+const catCount = (id: string) => entries.filter((e) => e.data.category === id).length;
+const valleyCount = (id: string) => entries.filter((e) => e.data.valley === id).length;
+---
+
+<Base title="Archive" description="Every record in The Garhwal Archive, filed by accession number and filterable by kind of record and by valley.">
+  <div class="wrap">
+    <p class="sec-label">The collection — {entries.length} records</p>
+    <h1>Archive</h1>
+    <p class="lede">
+      Every record, filed by number. Filter by the kind of record or by valley — the
+      address bar keeps your place, so a filtered view can be kept or shared.
+    </p>
+
+    <section aria-labelledby="f-cat">
+      <h2 id="f-cat" class="sec-label">Kind of record</h2>
+      <div class="chips" role="group" aria-label="Filter by kind of record">
+        <a class="chip" data-filter="cat" data-value="" href="#cat=" aria-pressed="true">
+          All kinds<span class="n">{entries.length}</span>
+        </a>
+        {
+          CATEGORIES.map((c) => (
+            <a class="chip" data-filter="cat" data-value={c.id} href={`#cat=${c.id}`} aria-pressed="false">
+              {c.label}<span class="n">{catCount(c.id)}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="f-valley">
+      <h2 id="f-valley" class="sec-label">Valley</h2>
+      <div class="chips" role="group" aria-label="Filter by valley">
+        <a class="chip" data-filter="valley" data-value="" href="#valley=" aria-pressed="true">
+          All valleys<span class="n">{entries.length}</span>
+        </a>
+        {
+          VALLEYS.map((v) => (
+            <a class="chip" data-filter="valley" data-value={v.id} href={`#valley=${v.id}`} aria-pressed="false">
+              {v.label}<span class="n">{valleyCount(v.id)}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="f-view">
+      <h2 id="f-view" class="sec-label">View</h2>
+      <div class="chips" role="group" aria-label="Choose the view">
+        <button class="chip" data-view="plates" aria-pressed="true" type="button">Plates</button>
+        <button class="chip" data-view="index" aria-pressed="false" type="button">Index</button>
+      </div>
+    </section>
+
+    <div id="results" data-reveal="enter-up">
+      <p class="plate-cap" id="count-line">Showing {entries.length} of {entries.length} records</p>
+      <p class="plate-cap" id="empty-line" hidden>
+        No records match this filter — try the other valley, or
+        <a href="#" id="clear-filters">clear the filters</a>.
+      </p>
+
+      <div class="plate-wall" id="plates-view">
+        {entries.map((e, i) => <EntryCard entry={e} stagger={i} />)}
+      </div>
+
+      <ol class="index-list" id="index-view" hidden>
+        {entries.map((e) => <IndexRow entry={e} />)}
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    // Hash-driven filtering. State lives in the URL (#cat= / #valley= / #view=),
+    // replaced with history.replaceState so the page never jumps.
+    const params = () => new URLSearchParams(location.hash.slice(1));
+    const read = (k: string) => params().get(k) ?? '';
+
+    function apply(first = false) {
+      const cat = read('cat');
+      const valley = read('valley');
+      const view = read('view') === 'index' ? 'index' : 'plates';
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-filter="cat"]').forEach((a) => {
+        a.setAttribute('aria-pressed', String(a.dataset.value === cat));
+      });
+      document.querySelectorAll<HTMLAnchorElement>('[data-filter="valley"]').forEach((a) => {
+        a.setAttribute('aria-pressed', String(a.dataset.value === valley));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.view === view));
+      });
+
+      // filter both views, but count only the active one
+      let shown = 0;
+      const allItems = document.querySelectorAll<HTMLElement>('[data-cat]');
+      allItems.forEach((el) => {
+        const ok = (!cat || el.dataset.cat === cat) && (!valley || el.dataset.valley === valley);
+        el.hidden = !ok;
+      });
+
+      const plates = document.getElementById('plates-view')!;
+      const index = document.getElementById('index-view')!;
+      plates.hidden = view !== 'plates';
+      index.hidden = view !== 'index';
+      const activeItems = (view === 'plates' ? plates : index).querySelectorAll<HTMLElement>('[data-cat]');
+      activeItems.forEach((el) => {
+        if (!el.hidden) shown += 1;
+      });
+
+      document.getElementById('count-line')!.textContent =
+        `Showing ${shown} of ${activeItems.length} records`;
+      document.getElementById('empty-line')!.hidden = shown !== 0;
+
+      // origin awareness: the results re-enter from the chip row above them
+      if (!first && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const r = document.getElementById('results');
+        r?.classList.remove('in');
+        requestAnimationFrame(() => r?.classList.add('in'));
+      }
+    }
+
+    function setParam(key: string, value: string) {
+      const p = params();
+      if (value) p.set(key, value);
+      else p.delete(key);
+      const s = p.toString();
+      history.replaceState(null, '', s ? `#${s}` : location.pathname);
+      apply();
+    }
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-filter]').forEach((a) => {
+      a.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        setParam(a.dataset.filter!, a.dataset.value!);
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
+      b.addEventListener('click', () => setParam('view', b.dataset.view === 'index' ? 'index' : ''));
+    });
+
+    document.getElementById('clear-filters')?.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      history.replaceState(null, '', location.pathname);
+      apply();
+    });
+
+    window.addEventListener('hashchange', () => apply());
+    apply(true);
+  </script>
+</Base>

@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+
+<Base title="Privacy notice" description="How The Garhwal Archive handles personal data, under India's Digital Personal Data Protection Act, 2023.">
+  <div class="wrap">
+    <p class="sec-label">Notice — last reviewed on setting the site live</p>
+    <h1>Privacy</h1>
+    <p class="lede">
+      The Garhwal Archive is the data fiduciary for the personal data it collects. This
+      notice, given under the Digital Personal Data Act, 2023, says plainly what that
+      means.
+    </p>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">01</span> — What is collected</p>
+      <p>
+        Only what a record needs: the narrator's name, the place and date of recording,
+        the language spoken, the recording itself, the transcript and any photographs
+        that belong to the story. For contributors: the name and contact address they
+        write in with.
+      </p>
+      <p>
+        Nothing else. The site sets no cookies, runs no analytics, keeps no advertising
+        identifiers, and asks for no account.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">02</span> — Purpose and basis</p>
+      <p>
+        The data is used to publish the archive's records — that is the whole purpose.
+        The basis is consent, recorded on the signed consent form before each interview,
+        which states the parts of the recording and the photographs the narrator approves
+        for publication. Nothing is published that was not approved.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">03</span> — Children</p>
+      <p>
+        Where a narrator is under eighteen — as happens in the Youth Archive programme —
+        the consent form is signed by a parent or guardian, and the record is published
+        only under that permission. The archive does not track, profile or target
+        children in any way.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">04</span> — Sharing, keeping, security</p>
+      <p>
+        Records are not sold, rented or shared with marketers — there are none. The site
+        is hosted on {SITE.host}, which processes the minimal technical data needed to
+        serve pages; that is the only third party involved. Master recordings stay on the
+        project's own storage; what is published is what the narrator approved. Data is
+        kept until the narrator withdraws the record, or — where nothing was ever
+        published — until it is no longer needed to prepare the record.
+      </p>
+    </section>
+
+    <section class="prose" data-reveal>
+      <p class="sec-label"><span class="no">05</span> — Your rights</p>
+      <p>
+        Under Chapter III of the Act you may ask for a summary of the data held about
+        you, have it corrected or completed, have it erased, and — where it was given by
+        consent — withdraw that consent at any time. A withdrawal takes the record down.
+      </p>
+      <p>
+        Write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> — the
+        same address serves as the grievance officer's contact for this project.
+      </p>
+    </section>
+  </div>
+</Base>

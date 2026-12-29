@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_LABEL } from '../data/categories';
+import { VALLEY_LABEL } from '../data/valleys';
+import { entryHref } from '../utils/paths';
+
+interface Props {
+  entry: CollectionEntry<'entries'>;
+}
+const { entry } = Astro.props;
+const href = entryHref(entry);
+---
+
+<li data-cat={entry.data.category} data-valley={entry.data.valley}>
+  <a class="index-row" href={href}>
+    <span class="acc">{entry.data.accession}</span>
+    <span class="t">{entry.data.title}</span>
+    <span class="m">
+      {CATEGORY_LABEL[entry.data.category]}, {VALLEY_LABEL[entry.data.valley]}, {entry.data.narrator}
+    </span>
+  </a>
+</li>

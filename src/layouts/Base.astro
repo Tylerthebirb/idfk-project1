@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/newsreader';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/tiro-devanagari-sanskrit/400.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — oral histories from Garhwal`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? SITE.tagline} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="generator" content={false} />
+    <!-- flag JS availability before paint; without it, reveal stays off -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // The site's only scroll-linked motion: the reveal system.
+      // Origin awareness — elements enter from the direction of travel.
+      // Interruptible — it is a transition, so reversing is instant.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const io = new IntersectionObserver(
+          (records) => {
+            for (const r of records) {
+              if (r.isIntersecting) {
+                r.target.classList.add('in');
+                io.unobserve(r.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0 }
+        );
+        document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

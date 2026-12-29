@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Ticker from '../components/Ticker.astro';
+import IndexRow from '../components/IndexRow.astro';
+import Aipan from '../components/Aipan.astro';
+import { CATEGORIES } from '../data/categories';
+import { entryHref } from '../utils/paths';
+
+// All numbers on this page are real collection counts, computed at build —
+// no invented statistics, no testimonials, no round numbers for effect.
+const entries = await getCollection('entries');
+const byDate = [...entries].sort((a, b) => (a.data.recorded < b.data.recorded ? 1 : -1));
+const recent = byDate.slice(0, 6);
+const specimen = entries.find((e) => e.id.startsWith('ga-007')) ?? entries[0];
+const cover = specimen.data.photos[0];
+---
+
+<Base>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="sec-label">A student-led field archive</p>
+        <h1 id="hero-title">An archive of oral histories from Garhwal</h1>
+        <p class="lede">
+          We record and keep the spoken memory of Garhwal, Uttarakhand — songs, words,
+          rituals and ordinary days — as numbered records, each with its narrator's
+          permission attached and its place on the river map marked.
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href="/contribute">Contribute a story</a>
+          <a class="alt" href="/archive">Browse the archive — {entries.length} records</a>
+        </div>
+      </div>
+      <figure class="plate">
+        {
+          cover && (
+            <a href={entryHref(specimen)} tabindex="-1" aria-hidden="true">
+              <img
+                class="ph"
+                src={cover.image.src}
+                width={cover.image.width ?? 1200}
+                height={cover.image.height ?? 800}
+                alt={cover.alt}
+                loading="eager"
+                decoding="async"
+              />
+            </a>
+          )
+        }
+        <figcaption class="plate-cap">
+          <span class="acc">{specimen.data.accession}</span> — {specimen.data.title}
+          <br />
+          {specimen.data.place}
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <div data-reveal>
+    <Ticker
+      items={recent.map((e) => ({
+        accession: e.data.accession,
+        title: e.data.title,
+        href: entryHref(e),
+      }))}
+    />
+  </div>
+
+  <div class="wrap">
+    <section aria-labelledby="holdings-title" data-reveal>
+      <p class="sec-label"><span class="no">01</span> — What the archive holds</p>
+      <h2 id="holdings-title">Five kinds of record</h2>
+      <dl class="holdings">
+        {
+          CATEGORIES.map((c) => (
+            <div>
+              <dt>{c.label}</dt>
+              <dd>{c.blurb}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="latest-title" data-reveal>
+      <p class="sec-label"><span class="no">02</span> — Latest accessions</p>
+      <h2 id="latest-title">The most recent records</h2>
+      <ul class="index-list">
+        {recent.map((e) => <IndexRow entry={e} />)}
+      </ul>
+      <p>
+        <a class="alt" href="/archive">All {entries.length} records, with filters</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="method-title" data-reveal>
+      <p class="sec-label"><span class="no">03</span> — How the archive works</p>
+      <h2 id="method-title">From the doorstep to the register</h2>
+      <ol class="steps">
+        <li>
+          A conversation is recorded in the field, with a signed consent form first —
+          performers keep their rights under the Copyright Act.
+        </li>
+        <li>
+          The recording is transcribed, the plates are scanned, and the narrator approves
+          what will be published.
+        </li>
+        <li>
+          The record is accessioned with a number, filed by valley, and kept available to
+          read, cite and hear for free.
+        </li>
+      </ol>
+    </section>
+
+    <Aipan />
+
+    <section class="prose" aria-labelledby="about-title" data-reveal>
+      <p class="sec-label"><span class="no">04</span> — Why</p>
+      <h2 id="about-title">A small archive, on purpose</h2>
+      <p>
+        The Garhwal Archive is a student-run project. It is not a museum of the
+        picturesque; it keeps what people actually said — the mill songs and the ration
+        queues, the words for frost and the evenings when the singers came. Small
+        records, kept precisely.
+      </p>
+      <p>
+        <a href="/about">About the project and its method</a> — or
+        <a href="/youth">see what school students have recorded</a>
+      </p>
+    </section>
+  </div>
+</Base>

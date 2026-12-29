@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ValleyMap from '../components/ValleyMap.astro';
+import IndexRow from '../components/IndexRow.astro';
+import { VALLEYS, VALLEY_LABEL } from '../data/valleys';
+
+const entries = await getCollection('entries');
+---
+
+<Base title="Map" description="A hand-drawn schematic of the four river valleys in which The Garhwal Archive records, with every record marked.">
+  <div class="wrap">
+    <p class="sec-label">The four valleys — {entries.length} records marked</p>
+    <h1>Map</h1>
+    <p class="lede">
+      A schematic of the four river valleys the archive works along, drawn by hand and not
+      to scale. Follow a river to its records; each mark is one record.
+    </p>
+
+    <div data-reveal>
+      <ValleyMap entries={entries} />
+    </div>
+
+    <section data-reveal>
+      <p class="sec-label">By valley</p>
+      <h2>The records, river by river</h2>
+      {
+        VALLEYS.map((v) => {
+          const rows = entries.filter((e) => e.data.valley === v.id);
+          return (
+            <div>
+              <h3>
+                {VALLEY_LABEL[v.id]}
+                <span class="plate-cap" style="display:inline; margin-inline-start:0.75rem">
+                  {rows.length} {rows.length === 1 ? 'record' : 'records'}
+                </span>
+              </h3>
+              <ul class="index-list">
+                {rows.map((e) => (
+                  <IndexRow entry={e} />
+                ))}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </section>
+  </div>
+</Base>

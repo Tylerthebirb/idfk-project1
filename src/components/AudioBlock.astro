@@ -1,0 +1,24 @@
+---
+// Audio for a record. When no digitised audio exists yet we say exactly that,
+// in plain text — no fake waveform, no decorative player.
+interface Props {
+  accession: string;
+  duration: string;
+  audio?: string;
+}
+const { accession, duration, audio } = Astro.props;
+---
+
+<div class="audio-block" data-reveal>
+  <p class="sec-label"><span class="no">02</span> — Recording</p>
+  {
+    audio ? (
+      <audio controls src={audio} preload="none" />
+    ) : (
+      <p class="audio-note">
+        Digitisation in progress — the audio for {accession} is not yet online. Field
+        recording length: {duration}. The transcript below is taken from the master file.
+      </p>
+    )
+  }
+</div>

@@ -1,0 +1,103 @@
+---
+// A hand-drawn schematic of the four valleys — not a survey map.
+// Rivers filter the archive by valley; each dot is a record and opens it.
+// Category is marked by shape (not colour), so the palette stays at three
+// brand colours and the marks read in greyscale print.
+import type { CollectionEntry } from 'astro:content';
+import { VALLEY_LABEL, type ValleyId } from '../data/valleys';
+import { CATEGORY_LABEL } from '../data/categories';
+
+interface Props {
+  entries: CollectionEntry<'entries'>[];
+}
+const { entries } = Astro.props;
+
+const rivers: { id: ValleyId; d: string; lx: number; ly: number }[] = [
+  { id: 'alaknanda', d: 'M 470 30 C 452 110 486 176 448 258 C 420 340 458 402 434 484 C 426 534 440 560 434 592', lx: 496, ly: 64 },
+  { id: 'bhagirathi', d: 'M 128 62 C 158 158 232 244 250 332 C 268 424 348 478 430 548', lx: 96, ly: 96 },
+  { id: 'mandakini', d: 'M 642 66 C 622 140 572 198 562 258 C 552 322 502 358 448 394', lx: 668, ly: 100 },
+  { id: 'pindar', d: 'M 782 96 C 742 156 642 176 562 206 C 502 232 472 244 460 252', lx: 806, ly: 130 },
+];
+
+const counts: Record<ValleyId, number> = { alaknanda: 0, bhagirathi: 0, mandakini: 0, pindar: 0 };
+for (const e of entries) counts[e.data.valley] += 1;
+
+// dot positions: fixed per record, near its river
+const dots: { x: number; y: number; slug: string; cat: string; acc: string; title: string; narrator: string }[] = [
+  { x: 462, y: 112, slug: 'ga-006', cat: 'ritual', acc: 'GA-006', title: 'A jagar remembered', narrator: 'Gopal Singh' },
+  { x: 486, y: 158, slug: 'ga-010', cat: 'photo', acc: 'GA-010', title: 'Six frames from a harvest', narrator: 'The Negi family album' },
+  { x: 452, y: 198, slug: 'ga-001', cat: 'oral', acc: 'GA-001', title: 'Songs at the water mill', narrator: 'Kamala Devi' },
+  { x: 430, y: 302, slug: 'ga-005', cat: 'lang', acc: 'GA-005', title: 'Kitchen terms from Srinagar', narrator: 'Shanti Devi' },
+  { x: 182, y: 148, slug: 'ga-002', cat: 'oral', acc: 'GA-002', title: 'Walking to Joshimath in 1964', narrator: 'Mohan Singh Bisht' },
+  { x: 226, y: 258, slug: 'ga-003', cat: 'oral', acc: 'GA-003', title: "My grandmother's winter stories", narrator: 'Bhavani Devi' },
+  { x: 586, y: 178, slug: 'ga-004', cat: 'lang', acc: 'GA-004', title: "A shepherd's weather lexicon", narrator: 'Deepak Dimri' },
+  { x: 540, y: 302, slug: 'ga-008', cat: 'everyday', acc: 'GA-008', title: 'Cards at the tea shop, 1984', narrator: 'Rajendra Prasad' },
+  { x: 692, y: 148, slug: 'ga-007', cat: 'ritual', acc: 'GA-007', title: 'Aipan patterns of the winter threshold', narrator: 'Sumitra Devi' },
+  { x: 622, y: 194, slug: 'ga-009', cat: 'everyday', acc: 'GA-009', title: 'A day at the ration shop', narrator: 'Krishna Devi' },
+];
+
+const dotShape = (cat: string) => {
+  switch (cat) {
+    case 'oral': return 'circle';
+    case 'lang': return 'square';
+    case 'ritual': return 'diamond';
+    case 'everyday': return 'triangle';
+    default: return 'frame';
+  }
+};
+---
+
+<svg
+  class="vmap"
+  viewBox="0 0 920 620"
+  width="920"
+  height="620"
+  role="group"
+  aria-label="Schematic map of the four valleys of the archive"
+>
+  <rect x="0" y="0" width="920" height="620" fill="#f3eee2" />
+
+  {rivers.map((r) => (
+    <a class="river" href={`/archive#valley=${r.id}`}>
+      <title>{`${VALLEY_LABEL[r.id]} valley — ${counts[r.id]} ${counts[r.id] === 1 ? 'record' : 'records'}`}</title>
+      <path d={r.d} />
+    </a>
+  ))}
+
+  {rivers.map((r) => (
+    <text class="vlabel" x={r.lx} y={r.ly}>
+      {VALLEY_LABEL[r.id].toUpperCase()}
+      <tspan class="rcount" x={r.lx} dy="1.35em">{`${counts[r.id]} records`}</tspan>
+    </text>
+  ))}
+
+  <!-- confluences -->
+  <g class="vlabel">
+    <text x="452" y="252" font-size="11.5">Karnaprayag</text>
+    <text x="462" y="404" font-size="11.5">Rudraprayag</text>
+    <text x="440" y="574" font-size="11.5">Devprayag</text>
+  </g>
+
+  {dots.map((d) => (
+    <a class="entry-dot" href={`/entry/${d.slug}/`}>
+      <title>{`${d.acc} — ${d.title} (${d.narrator})`}</title>
+      {dotShape(d.cat) === 'circle' && <circle class="dot" cx={d.x} cy={d.y} r="7" />}
+      {dotShape(d.cat) === 'square' && <rect class="dot-sq" x={d.x - 6} y={d.y - 6} width="12" height="12" />}
+      {dotShape(d.cat) === 'diamond' && <path class="dot-dm" d={`M ${d.x} ${d.y - 8} L ${d.x + 8} ${d.y} L ${d.x} ${d.y + 8} L ${d.x - 8} ${d.y} Z`} />}
+      {dotShape(d.cat) === 'triangle' && <path class="dot-tri" d={`M ${d.x} ${d.y - 8} L ${d.x + 7} ${d.y + 6} L ${d.x - 7} ${d.y + 6} Z`} />}
+      {dotShape(d.cat) === 'frame' && <rect class="dot-st" x={d.x - 6} y={d.y - 5} width="12" height="10" rx="0" />}
+    </a>
+  ))}
+</svg>
+
+<ul class="map-legend" aria-label="Record categories by shape">
+  <li><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle class="dot" cx="7" cy="7" r="5.5" fill="#f3eee2" stroke="#211e18" stroke-width="1.4"/></svg> Oral history</li>
+  <li><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="#211e18"/></svg> Language</li>
+  <li><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M 7 1.5 L 12.5 7 L 7 12.5 L 1.5 7 Z" fill="#a04827"/></svg> Ritual</li>
+  <li><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M 7 2 L 12 11 L 2 11 Z" fill="none" stroke="#211e18" stroke-width="1.4"/></svg> Everyday</li>
+  <li><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect x="2" y="3" width="10" height="8" fill="none" stroke="#a04827" stroke-width="1.6"/></svg> Photograph</li>
+</ul>
+<p class="plate-cap">
+  Not to scale — a schematic of the four valleys, drawn by hand. Rivers lead to their
+  valley's records; each mark is one record.
+</p>
